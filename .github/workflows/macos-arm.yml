@@ -1,0 +1,53 @@
+name: Build CMake Configure test on MacOS (ARM)
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+permissions:
+  contents: write
+
+jobs:
+  build-llvm-macos-arm:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: |
+          cmake -G Ninja -B build \
+            -DCMAKE_C_COMPILER=$(xcrun --sdk macosx --find clang) \
+            -DCMAKE_CXX_COMPILER=$(xcrun --sdk macosx --find clang++) \
+            -DCMAKE_OSX_SYSROOT=$(xcrun --sdk macosx --show-sdk-path) \
+            -DLLVM_ENABLE_PROJECTS="clang;lld;clang-tools-extra;lldb" \
+            -DCMAKE_INSTALL_PREFIX=cmake-configure-test-macos-arm \
+            -D_DARWIN_C_SOURCE=ON \
+            -DLLVM_ENABLE_THREADS=ON \
+            -DLLVM_HAS_ATOMICS=ON \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DLLVM_ENABLE_LIBCXX=ON \
+            -DLLVM_ENABLE_THREADS=ON \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DHAVE_CXX_ATOMICS64_WITHOUT_LIB=ON \
+            -DBUILD_SHARED_LIBS=OFF \
+            -DLLVM_BUILD_STATIC=ON \
+            -DLLDB_ENABLE_PYTHON=OFF \
+            -DLLDB_ENABLE_LUA=OFF \
+            -DLLDB_ENABLE_LIBXML2=OFF \
+            -DLLDB_ENABLE_LZMA=OFF \
+            -DLLDB_ENABLE_CURSES=OFF \
+            -DLLDB_ENABLE_LIBEDIT=OFF \
+            -DLLVM_BUILD_EXAMPLES=OFF -DLLVM_INCLUDE_EXAMPLES=OFF \
+            -DLLVM_INCLUDE_DOCS=OFF -DLLVM_INCLUDE_UTILS=OFF \
+            -DLLVM_BUILD_TESTS=OFF -DLLVM_INCLUDE_TESTS=OFF \
+            -DLLVM_BUILD_BENCHMARKS=OFF -DLLVM_INCLUDE_BENCHMARKS=OFF \
+            -DLLVM_ENABLE_ASSERTIONS=OFF -DCLANG_INCLUDE_TESTS=OFF -DLLDB_INCLUDE_TESTS=OFF \
+            -DLIBCLANG_BUILD_STATIC=ON -DLLVM_ENABLE_PIC=OFF
+
+      - name: Build
+        run: |
+          cmake --build build
